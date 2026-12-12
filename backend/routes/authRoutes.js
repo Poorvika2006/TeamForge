@@ -1,4 +1,4 @@
-
+const authMiddleware = require("../middleware/authMiddleware");
 const express = require("express");
 const router = express.Router();
 
@@ -8,18 +8,20 @@ const User = require("../models/User");
 // REGISTER API
 router.post("/register", async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, college, skills, password } = req.body;
 
-        // Check required fields
-        if (!name || !email || !password) {
+        if (!name || !email || !college || !skills || !password) {
             return res.status(400).json({
                 success: false,
                 message: "Please fill all required fields"
             });
         }
 
-        // Check if user already exists
-        const existingUser = await User.findOne({ email });
+        const normalizedEmail = email.toLowerCase().trim();
+
+        const existingUser = await User.findOne({
+            email: normalizedEmail
+        });
 
         if (existingUser) {
             return res.status(409).json({
@@ -28,14 +30,18 @@ router.post("/register", async (req, res) => {
             });
         }
 
-        // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create user
+        const skillsArray = Array.isArray(skills)
+            ? skills
+            : skills.split(",").map(skill => skill.trim()).filter(Boolean);
+
         const newUser = await User.create({
             name,
             email,
-            password: hashedPassword
+            college,
+            password: hashedPassword,
+            skills: skillsArray
         });
 
         res.status(201).json({
@@ -44,14 +50,23 @@ router.post("/register", async (req, res) => {
             user: {
                 id: newUser._id,
                 name: newUser.name,
-                email: newUser.email
+                email: newUser.email,
+                college: newUser.college,
+                skills: newUser.skills
             }
         });
 
     } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "Email already registered"
+            });
+        }
+
         res.status(500).json({
             success: false,
-            message: error.message
+            message: "Registration failed. Please try again."
         });
     }
 });
@@ -116,5 +131,28 @@ router.post("/login", async (req, res) => {
         });
     }
 });
+// GET LOGGED-IN USER
+router.get("/me", authMiddleware, async (req, res) => {
+    try {
+        const user = await User.findById(req.userId).select("-password");
 
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            user
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Failed to fetch user details"
+        });
+    }
+});
 module.exports = router;
