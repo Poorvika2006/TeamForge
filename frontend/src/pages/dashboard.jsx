@@ -95,7 +95,21 @@ function Dashboard() {
             Ready to collaborate, create and build something amazing?
           </p>
         </div>
+        <div className="mt-8 flex flex-wrap gap-4">
+  <button
+    onClick={() => navigate("/create-project")}
+    className="rounded-xl bg-violet-600 px-7 py-3 font-semibold text-white shadow-lg shadow-violet-900/30 transition hover:bg-violet-500"
+  >
+    + Create a Project
+  </button>
 
+  <button
+    onClick={() => navigate("/explore-projects")}
+    className="rounded-xl border border-violet-400/30 px-7 py-3 font-semibold text-violet-300 transition hover:border-violet-400 hover:bg-violet-500/10"
+  >
+    Explore Projects
+  </button>
+</div>
         <div className="grid gap-6 md:grid-cols-3">
           <div className="rounded-2xl border border-violet-400/20 bg-slate-900/70 p-7 transition hover:border-violet-400/50">
             <h3 className="text-xl font-semibold text-violet-400">

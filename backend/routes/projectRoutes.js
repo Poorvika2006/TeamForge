@@ -76,7 +76,8 @@ if (
             requiredSkills,
             category,
             teamSize,
-            createdBy: req.userId
+            createdBy: req.userId,
+            members: [req.userId]
         });
 
         res.status(201).json({
@@ -203,7 +204,232 @@ router.get("/joined-projects", authMiddleware, async (req, res) => {
     }
 });
 
+// ==========================================
+// 5. SEND REQUEST TO JOIN A PROJECT
+// POST /api/projects/:id/join
+// ==========================================
+router.post("/:id/join", authMiddleware, async (req, res) => {
+    try {
+        const projectId = req.params.id;
+        const studentId = req.userId;
+        const { message } = req.body;
 
+        // Find the project
+        const project = await Project.findById(projectId);
+
+        if (!project) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found"
+            });
+        }
+
+        // Prevent creator from requesting their own project
+        if (project.createdBy.toString() === studentId) {
+            return res.status(400).json({
+                success: false,
+                message: "You cannot request to join your own project"
+            });
+        }
+
+        // Check whether student is already a member
+        const alreadyMember = project.members.some(
+            member => member.toString() === studentId
+        );
+
+        if (alreadyMember) {
+            return res.status(400).json({
+                success: false,
+                message: "You are already a member of this project"
+            });
+        }
+
+        // Check whether the team is full
+        if (project.members.length >= project.teamSize) {
+            return res.status(400).json({
+                success: false,
+                message: "This project's team is already full"
+            });
+        }
+
+        // Check for an existing pending or accepted request
+        const existingRequest = await JoinRequest.findOne({
+            project: projectId,
+            student: studentId,
+            status: { $in: ["pending", "accepted"] }
+        });
+
+        if (existingRequest) {
+            return res.status(400).json({
+                success: false,
+                message: existingRequest.status === "pending"
+                    ? "You have already requested to join this project"
+                    : "Your request has already been accepted"
+            });
+        }
+
+        // Create a new join request
+        const joinRequest = await JoinRequest.create({
+            project: projectId,
+            student: studentId,
+            message: message || ""
+        });
+
+        res.status(201).json({
+            success: true,
+            message: "Join request submitted successfully!",
+            joinRequest
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+});
+// ==========================================
+// 6. GET JOIN REQUESTS FOR A PROJECT
+// GET /api/projects/:id/join-requests
+// ==========================================
+router.get("/:id/join-requests", authMiddleware, async (req, res) => {
+    try {
+        const project = await Project.findById(req.params.id);
+
+        if (!project) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found"
+            });
+        }
+
+        // Only the project creator can view incoming requests
+        if (project.createdBy.toString() !== req.userId) {
+            return res.status(403).json({
+                success: false,
+                message: "You are not authorized to view these requests"
+            });
+        }
+
+        const requests = await JoinRequest.find({
+            project: project._id,
+            status: "pending"
+        })
+            .populate("student", "name email college skills")
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            success: true,
+            count: requests.length,
+            requests
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+});
+// ==========================================
+// 7. ACCEPT OR REJECT A JOIN REQUEST
+// PATCH /api/projects/:id/join-requests/:requestId
+// ==========================================
+router.patch("/:id/join-requests/:requestId", authMiddleware, async (req, res) => {
+    try {
+        const { status } = req.body;
+        const { id, requestId } = req.params;
+
+        // Validate status
+        if (!["accepted", "rejected"].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Status must be accepted or rejected"
+            });
+        }
+
+        // Find project
+        const project = await Project.findById(id);
+
+        if (!project) {
+            return res.status(404).json({
+                success: false,
+                message: "Project not found"
+            });
+        }
+
+        // Only project creator can manage requests
+        if (project.createdBy.toString() !== req.userId) {
+            return res.status(403).json({
+                success: false,
+                message: "You are not authorized to manage these requests"
+            });
+        }
+
+        // Find join request
+        const joinRequest = await JoinRequest.findOne({
+            _id: requestId,
+            project: id
+        });
+
+        if (!joinRequest) {
+            return res.status(404).json({
+                success: false,
+                message: "Join request not found"
+            });
+        }
+
+        // Only pending requests can be processed
+        if (joinRequest.status !== "pending") {
+            return res.status(400).json({
+                success: false,
+                message: "This request has already been processed"
+            });
+        }
+
+        // Handle acceptance
+        if (status === "accepted") {
+
+            // Check whether student is already a member
+            const alreadyMember = project.members.some(
+                member => member.toString() === joinRequest.student.toString()
+            );
+
+            if (!alreadyMember) {
+
+                // Check team capacity
+                if (project.members.length >= project.teamSize) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Team is full. Cannot accept more members."
+                    });
+                }
+
+                project.members.push(joinRequest.student);
+
+                await project.save();
+            }
+        }
+
+        // Update request status
+        joinRequest.status = status;
+        await joinRequest.save();
+
+        res.status(200).json({
+            success: true,
+            message: status === "accepted"
+                ? "Join request accepted successfully!"
+                : "Join request rejected successfully!",
+            joinRequest
+        });
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+});
 // ==========================================
 // 5. GET SINGLE PROJECT BY ID
 // GET /api/projects/:id
