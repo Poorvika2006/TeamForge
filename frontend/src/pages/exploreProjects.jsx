@@ -1,5 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  Search,
+  RotateCcw,
+  ArrowUpRight,
+  FolderKanban,
+  Users,
+  Code2,
+  LayoutGrid,
+} from "lucide-react";
 
 function ExploreProjects() {
   const navigate = useNavigate();
@@ -34,8 +43,8 @@ function ExploreProjects() {
         `http://localhost:5000/api/projects?${params.toString()}`,
         {
           headers: {
-            Authorization: `Bearer ${token}`
-          }
+            Authorization: `Bearer ${token}`,
+          },
         }
       );
 
@@ -69,79 +78,82 @@ function ExploreProjects() {
     setTimeout(fetchProjects, 0);
   };
 
+  const inputClass =
+    "w-full rounded-xl border border-slate-700/70 bg-[#11111f] px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-500 hover:border-slate-600 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10";
+
   return (
     <div className="min-h-screen bg-[#080816] text-white">
-
       {/* Navigation */}
-      <nav className="flex items-center justify-between border-b border-violet-400/10 bg-slate-900/60 px-8 py-5">
+      <nav className="sticky top-0 z-20 border-b border-white/[0.06] bg-[#0b0b1b]/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+          <h1
+            onClick={() => navigate("/dashboard")}
+            className="cursor-pointer text-xl font-bold tracking-tight sm:text-2xl"
+          >
+            Team<span className="text-violet-500">Forge</span>
+          </h1>
 
-        <h1
-          onClick={() => navigate("/dashboard")}
-          className="cursor-pointer text-2xl font-bold"
-        >
-          Team<span className="text-violet-500">Forge</span>
-        </h1>
-
-        <button
-          onClick={() => navigate("/dashboard")}
-          className="rounded-lg border border-violet-400/30 px-5 py-2 text-sm font-semibold text-violet-300 transition hover:bg-violet-500/10"
-        >
-          Dashboard
-        </button>
-
+          <button
+            onClick={() => navigate("/dashboard")}
+            className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-violet-500/50 hover:bg-violet-500/10 hover:text-white"
+          >
+            Dashboard
+          </button>
+        </div>
       </nav>
 
-      <main className="mx-auto max-w-7xl px-6 py-14">
+      <main className="mx-auto max-w-7xl px-5 py-9 sm:px-8 sm:py-12">
+        {/* Page Heading */}
+        <section className="mb-9">
+          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-violet-400">
+            <CompassIcon />
+            Discover opportunities
+          </div>
 
-        {/* Heading */}
-        <div className="mb-10">
-
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-violet-400">
-            Discover Opportunities
-          </p>
-
-          <h2 className="text-4xl font-bold md:text-5xl">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Explore <span className="text-violet-500">Projects</span>
           </h2>
 
-          <p className="mt-4 max-w-2xl leading-7 text-slate-400">
-            Discover innovative ideas, connect with talented students,
-            and find projects that match your skills and interests.
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
+            Discover innovative ideas, connect with talented students, and
+            find projects that match your skills and interests.
           </p>
-
-        </div>
+        </section>
 
         {/* Search and Filters */}
         <form
           onSubmit={handleSearch}
-          className="mb-10 rounded-2xl border border-violet-400/20 bg-slate-900/70 p-6"
+          className="mb-10 rounded-2xl border border-white/[0.07] bg-[#101020]/90 p-5 shadow-lg shadow-black/10 sm:p-6"
         >
+          <div className="mb-5 flex items-center gap-2">
+            <Search size={17} className="text-violet-400" />
+            <h3 className="text-sm font-semibold text-slate-200">
+              Find your next project
+            </h3>
+          </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
-
+          <div className="grid gap-4 md:grid-cols-3 md:gap-5">
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-300">
-                Search Projects
+              <label className="mb-2 block text-xs font-semibold text-slate-400">
+                Search projects
               </label>
-
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by project title..."
-                className="w-full rounded-xl border border-violet-400/20 bg-[#111126] px-4 py-3 text-white outline-none placeholder:text-slate-500 focus:border-violet-500"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-300">
+              <label className="mb-2 block text-xs font-semibold text-slate-400">
                 Category
               </label>
-
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-xl border border-violet-400/20 bg-[#111126] px-4 py-3 text-white outline-none focus:border-violet-500"
+                className={inputClass}
               >
                 <option value="">All Categories</option>
                 <option value="Web Development">Web Development</option>
@@ -157,171 +169,181 @@ function ExploreProjects() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-300">
-                Required Skill
+              <label className="mb-2 block text-xs font-semibold text-slate-400">
+                Required skill
               </label>
-
               <input
                 type="text"
                 value={skill}
                 onChange={(e) => setSkill(e.target.value)}
                 placeholder="e.g. React, Python..."
-                className="w-full rounded-xl border border-violet-400/20 bg-[#111126] px-4 py-3 text-white outline-none placeholder:text-slate-500 focus:border-violet-500"
+                className={inputClass}
               />
             </div>
-
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-4">
-
+          <div className="mt-5 flex flex-col gap-3 border-t border-white/[0.06] pt-5 sm:flex-row sm:items-center">
             <button
               type="submit"
-              className="rounded-xl bg-violet-600 px-7 py-3 font-semibold transition hover:bg-violet-500"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-500"
             >
+              <Search size={16} />
               Search Projects
             </button>
 
             <button
               type="button"
               onClick={handleReset}
-              className="rounded-xl border border-violet-400/30 px-7 py-3 font-semibold text-violet-300 transition hover:bg-violet-500/10"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 px-6 py-3 text-sm font-semibold text-slate-300 transition hover:border-violet-500/50 hover:bg-violet-500/10 hover:text-white"
             >
+              <RotateCcw size={15} />
               Reset Filters
             </button>
-
           </div>
-
         </form>
 
-        {/* Project Results */}
-        <div className="mb-6 flex items-center justify-between">
+        {/* Results Heading */}
+        <section>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
+                Available Projects
+              </h3>
+              <p className="mt-1 text-xs text-slate-500">
+                Discover projects and find your next collaboration.
+              </p>
+            </div>
 
-          <h3 className="text-2xl font-bold">
-            Available Projects
-          </h3>
-
-          <span className="text-sm text-slate-400">
-            {projects.length} Projects Found
-          </span>
-
-        </div>
-
-        {loading ? (
-          <div className="py-20 text-center text-violet-300">
-            Loading projects...
+            <span className="rounded-lg border border-slate-700/70 bg-slate-900/70 px-3 py-2 text-xs font-medium text-slate-400">
+              {projects.length} {projects.length === 1 ? "Project" : "Projects"} Found
+            </span>
           </div>
-        ) : error ? (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-6 text-center text-red-300">
-            {error}
-          </div>
-        ) : projects.length === 0 ? (
-          <div className="rounded-2xl border border-violet-400/20 bg-slate-900/70 px-6 py-16 text-center">
 
-            <h3 className="text-xl font-semibold">
-              No Projects Found
-            </h3>
+          {/* Loading */}
+          {loading ? (
+            <div className="rounded-2xl border border-white/[0.06] bg-[#101020] py-20 text-center">
+              <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-violet-500/20 border-t-violet-500" />
+              <p className="text-sm text-slate-400">Loading projects...</p>
+            </div>
+          ) : error ? (
+            <div className="rounded-xl border border-red-500/20 bg-red-500/[0.06] p-5 text-center text-sm text-red-300">
+              {error}
+            </div>
+          ) : projects.length === 0 ? (
+            <div className="rounded-2xl border border-white/[0.07] bg-[#101020] px-5 py-16 text-center">
+              <FolderKanban
+                size={34}
+                className="mx-auto mb-4 text-slate-600"
+              />
 
-            <p className="mt-3 text-slate-400">
-              No projects match your search. Try changing your filters
-              or create a new project.
-            </p>
+              <h3 className="text-lg font-semibold">No Projects Found</h3>
 
-            <button
-              onClick={() => navigate("/create-project")}
-              className="mt-6 rounded-xl bg-violet-600 px-6 py-3 font-semibold transition hover:bg-violet-500"
-            >
-              Create a Project
-            </button>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">
+                No projects match your search. Try changing your filters or
+                create a new project.
+              </p>
 
-          </div>
-        ) : (
-
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-
-            {projects.map((project) => (
-
-              <div
-                key={project._id}
-                className="flex flex-col rounded-2xl border border-violet-400/20 bg-slate-900/70 p-7 transition hover:-translate-y-1 hover:border-violet-400/50 hover:shadow-xl hover:shadow-violet-950/20"
+              <button
+                onClick={() => navigate("/create-project")}
+                className="mt-6 rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold transition hover:bg-violet-500"
               >
+                Create a Project
+              </button>
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {projects.map((project) => (
+                <article
+                  key={project._id}
+                  className="group flex h-full flex-col rounded-2xl border border-white/[0.07] bg-[#101020] p-5 transition duration-200 hover:-translate-y-1 hover:border-violet-500/40 hover:bg-[#131326] hover:shadow-xl hover:shadow-violet-950/10 sm:p-6"
+                >
+                  {/* Card Header */}
+                  <div className="mb-5 flex items-center justify-between gap-3">
+                    <span className="max-w-[70%] truncate rounded-lg border border-violet-500/15 bg-violet-500/[0.08] px-3 py-1.5 text-xs font-semibold text-violet-300">
+                      {project.category || "General"}
+                    </span>
 
-                <div className="mb-4 flex items-start justify-between gap-3">
-
-                  <span className="rounded-full bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-300">
-                    {project.category}
-                  </span>
-
-                  <span className="text-xs text-slate-500">
-                    {project.teamSize} Members
-                  </span>
-
-                </div>
-
-                <h3 className="text-xl font-bold">
-                  {project.title}
-                </h3>
-
-                <p className="mt-3 flex-grow text-sm leading-6 text-slate-400">
-                  {project.description}
-                </p>
-
-                <div className="mt-6">
-
-                  <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Required Skills
-                  </p>
-
-                  <div className="flex flex-wrap gap-2">
-
-                    {project.requiredSkills?.length > 0 ? (
-                      project.requiredSkills.map((item, index) => (
-                        <span
-                          key={index}
-                          className="rounded-lg border border-violet-400/20 bg-[#111126] px-3 py-1 text-xs text-violet-300"
-                        >
-                          {item}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="text-sm text-slate-500">
-                        No specific skills listed
-                      </span>
-                    )}
-
+                    <span className="flex shrink-0 items-center gap-1.5 text-xs text-slate-500">
+                      <Users size={13} />
+                      {project.teamSize} Members
+                    </span>
                   </div>
 
-                </div>
+                  {/* Project Information */}
+                  <h3 className="line-clamp-1 text-lg font-bold tracking-tight text-white transition group-hover:text-violet-200">
+                    {project.title}
+                  </h3>
 
-                <div className="mt-7 border-t border-violet-400/10 pt-5">
-
-                  <p className="mb-4 text-sm text-slate-400">
-                    Created by:{" "}
-                    <span className="font-semibold text-slate-200">
-                      {project.createdBy?.name || "Unknown"}
-                    </span>
+                  <p className="mt-3 min-h-[72px] line-clamp-3 text-sm leading-6 text-slate-400">
+                    {project.description}
                   </p>
 
-                  <button
-                    onClick={() => navigate(`/project/${project._id}`)}
-                    className="w-full rounded-xl border border-violet-400/30 py-3 font-semibold text-violet-300 transition hover:bg-violet-600 hover:text-white"
-                  >
-                    View Project →
-                  </button>
+                  {/* Skills */}
+                  <div className="mt-5 flex-grow">
+                    <div className="mb-3 flex items-center gap-2">
+                      <Code2 size={14} className="text-violet-400" />
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        Required Skills
+                      </p>
+                    </div>
 
-                </div>
+                    <div className="flex flex-wrap gap-2">
+                      {project.requiredSkills?.length > 0 ? (
+                        project.requiredSkills.map((item, index) => (
+                          <span
+                            key={index}
+                            className="rounded-lg border border-slate-700/70 bg-[#17172a] px-2.5 py-1 text-xs text-slate-300"
+                          >
+                            {item}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-xs text-slate-500">
+                          No specific skills listed
+                        </span>
+                      )}
+                    </div>
+                  </div>
 
-              </div>
+                  {/* Card Footer */}
+                  <div className="mt-6 border-t border-white/[0.07] pt-4">
+                    <p className="mb-4 truncate text-xs text-slate-500">
+                      Created by{" "}
+                      <span className="font-semibold text-slate-300">
+                        {project.createdBy?.name || "Unknown"}
+                      </span>
+                    </p>
 
-            ))}
+                    <button
+                      onClick={() => navigate(`/project/${project._id}`)}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-violet-500/30 py-2.5 text-sm font-semibold text-violet-300 transition hover:border-violet-500 hover:bg-violet-600 hover:text-white"
+                    >
+                      View Project
+                      <ArrowUpRight
+                        size={16}
+                        className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
 
-          </div>
-
-        )}
-
+        {/* Footer */}
+        <footer className="mt-14 border-t border-white/[0.06] pt-6 text-center">
+          <p className="text-xs text-slate-600">
+            TeamForge · Build something meaningful together.
+          </p>
+        </footer>
       </main>
-
     </div>
   );
+}
+
+function CompassIcon() {
+  return <LayoutGrid size={14} />;
 }
 
 export default ExploreProjects;

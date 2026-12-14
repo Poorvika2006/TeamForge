@@ -1,9 +1,9 @@
-
 const express = require("express");
 const router = express.Router();
 
 const JoinRequest = require("../models/JoinRequest");
 const Project = require("../models/Project");
+const Notification = require("../models/Notification");
 const authMiddleware = require("../middleware/authMiddleware");
 
 // ==========================================
@@ -12,7 +12,7 @@ const authMiddleware = require("../middleware/authMiddleware");
 // ==========================================
 router.post("/", authMiddleware, async (req, res) => {
     try {
-        const { projectId, message } = req.body;
+        const { projectId, message } = req.body || {};
 
         if (!projectId) {
             return res.status(400).json({
@@ -46,20 +46,19 @@ router.post("/", authMiddleware, async (req, res) => {
                 message: "You cannot request to join your own project"
             });
         }
-        // Prevent existing team members from requesting again
-const alreadyMember = project.members.some(
-    member => member.toString() === req.userId
-);
 
-if (
-    project.createdBy.toString() === req.userId ||
-    alreadyMember
-) {
-    return res.status(400).json({
-        success: false,
-        message: "You are already part of this project"
-    });
-}
+        // Prevent existing team members from requesting again
+        const alreadyMember = project.members.some(
+            member => member.toString() === req.userId
+        );
+
+        if (alreadyMember) {
+            return res.status(400).json({
+                success: false,
+                message: "You are already part of this project"
+            });
+        }
+
         const existingRequest = await JoinRequest.findOne({
             project: projectId,
             student: req.userId,
@@ -77,6 +76,15 @@ if (
             project: projectId,
             student: req.userId,
             message
+        });
+
+        // CREATE NOTIFICATION FOR PROJECT CREATOR
+        await Notification.create({
+            recipient: project.createdBy,
+            sender: req.userId,
+            project: project._id,
+            type: "join_request",
+            message: `A student has requested to join your project "${project.title}".`
         });
 
         res.status(201).json({
@@ -224,6 +232,19 @@ router.put("/:id", authMiddleware, async (req, res) => {
 
         joinRequest.status = status;
         await joinRequest.save();
+
+        // CREATE NOTIFICATION FOR STUDENT
+        await Notification.create({
+            recipient: joinRequest.student,
+            sender: req.userId,
+            project: joinRequest.project._id,
+            type: status === "accepted"
+                ? "request_accepted"
+                : "request_rejected",
+            message: status === "accepted"
+                ? `Your request to join "${joinRequest.project.title}" has been accepted!`
+                : `Your request to join "${joinRequest.project.title}" has been rejected.`
+        });
 
         res.status(200).json({
             success: true,

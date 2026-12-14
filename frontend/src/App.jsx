@@ -8,6 +8,9 @@ import CreateProject from "./pages/createProject";
 import ExploreProjects from "./pages/exploreProjects";
 import ProjectDetails from "./pages/projectDetails";
 import ManageRequests from "./pages/manageRequests";
+import MyProjects from "./pages/myProjects";
+import Profile from "./pages/profile";
+import StudentDirectory from "./pages/studentDirectory";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -18,47 +21,77 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+
         <Route
-  path="/dashboard"
-  element={
-    <ProtectedRoute>
-      <Dashboard />
-    </ProtectedRoute>
-  }
-/>
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/create-project"
+          element={
+            <ProtectedRoute>
+              <CreateProject />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/explore-projects"
+          element={
+            <ProtectedRoute>
+              <ExploreProjects />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/my-projects"
+          element={
+            <ProtectedRoute>
+              <MyProjects />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/project/:id"
+          element={
+            <ProtectedRoute>
+              <ProjectDetails />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/manage-requests/:id"
+          element={
+            <ProtectedRoute>
+              <ManageRequests />
+            </ProtectedRoute>
+          }
+        />
       <Route
-  path="/create-project"
+  path="/profile"
   element={
     <ProtectedRoute>
-      <CreateProject />
+      <Profile />
     </ProtectedRoute>
   }
 />
 <Route
-  path="/explore-projects"
+  path="/students"
   element={
     <ProtectedRoute>
-      <ExploreProjects />
+      <StudentDirectory />
     </ProtectedRoute>
   }
 />
-<Route
-  path="/project/:id"
-  element={
-    <ProtectedRoute>
-      <ProjectDetails />
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/manage-requests/:id"
-  element={
-    <ProtectedRoute>
-      <ManageRequests />
-    </ProtectedRoute>
-  }
-/>
-</Routes>
+    </Routes>
     </BrowserRouter>
   );
 }
