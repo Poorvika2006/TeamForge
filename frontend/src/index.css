@@ -1,17 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+:root{font-family:'DM Sans',system-ui,sans-serif;color:#e8eaf4;background:#080b16;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(91,65,180,.17),transparent 34%),radial-gradient(ellipse at 90% 14%,rgba(40,105,160,.12),transparent 30%),#080b16;color:#e8eaf4}
+button,input,textarea,select{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer}
+::selection{background:rgba(139,92,246,.35);color:white}
+#root{min-height:100vh}
+h1,h2,h3,h4{font-family:'Manrope','DM Sans',sans-serif;letter-spacing:-.035em;color:#f7f7fc}
+p{line-height:1.65}
+input,textarea,select{color:#f3f4fa}
+input::placeholder,textarea::placeholder{color:#737b91}
+input:focus,textarea:focus,select:focus{outline:none}
+.min-h-screen{min-height:100vh}
 
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  font-family: Inter, system-ui, sans-serif;
-  background-color: #f8fafc;
-  color: #0f172a;
+/* Shared visual language across existing React pages */
+nav{backdrop-filter:blur(18px);box-shadow:0 1px 0 rgba(255,255,255,.045)}
+main{position:relative}
+main>div:first-child{max-width:100%}
+form{position:relative}
+input:not([type=checkbox]):not([type=radio]),textarea,select{border-radius:12px!important;transition:border-color .2s,box-shadow .2s,background .2s}
+input:focus,textarea:focus,select:focus{border-color:rgba(167,139,250,.8)!important;box-shadow:0 0 0 3px rgba(139,92,246,.13)!important}
+button{transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+button:active{transform:translateY(1px)}
+button:focus-visible,a:focus-visible{outline:2px solid #a78bfa;outline-offset:3px}
+.rounded-2xl.border,.rounded-xl.border{box-shadow:0 12px 34px rgba(0,0,0,.13)}
+.bg-\[\#111a30\],.bg-\[\#10172a\],.bg-slate-900\/80{background:linear-gradient(145deg,rgba(22,29,51,.96),rgba(14,19,36,.96))!important}
+.border-white\/10,.border-slate-700{border-color:rgba(163,174,204,.14)!important}
+.text-gray-400,.text-slate-400{color:#9aa4bb}
+.text-gray-500,.text-slate-500{color:#78839b}
+.bg-purple-600,.bg-violet-600{background:linear-gradient(135deg,#7655df,#5940bc)!important;box-shadow:0 8px 22px rgba(101,70,201,.2)}
+.bg-purple-600:hover,.bg-violet-600:hover{filter:brightness(1.12)}
+.rounded-2xl{border-radius:20px}
+.rounded-xl{border-radius:14px}
+.shadow-lg{box-shadow:0 16px 40px rgba(0,0,0,.22)}
+main.mx-auto{width:min(1160px,100%);padding-left:clamp(18px,4vw,44px);padding-right:clamp(18px,4vw,44px)}
+nav>div{width:min(1160px,100%)}
+main h2{font-size:clamp(1.8rem,4vw,2.65rem);line-height:1.13}
+main h3{line-height:1.25}
+main form button{min-height:46px}
+main input,main textarea,main select{background:rgba(8,13,27,.72)!important;border:1px solid rgba(148,163,184,.2)!important}
+main .grid{align-items:stretch}
+main .grid>div,main .grid>section{min-width:0}
+main .grid>div.rounded-2xl,main section.rounded-2xl{height:100%}
+main .border-t{border-color:rgba(163,174,204,.13)}
+main .text-purple-400,main .text-violet-400{color:#b4a1ff}
+main .bg-purple-500\/15,main .bg-violet-500\/10{background:rgba(139,92,246,.14)}
+main .text-purple-200,main .text-violet-300{color:#d0c5ff}
+main .max-w-7xl{max-width:1160px}
+main .mb-10{margin-bottom:2.25rem}
+main .py-10{padding-top:3rem;padding-bottom:3rem}
+main .p-6{padding:1.5rem}
+main .p-5{padding:1.35rem}
+main .gap-5{gap:1.25rem}
+main .gap-3{gap:.85rem}
+main .space-y-5>:not([hidden])~:not([hidden]){margin-top:1.15rem}
+main .space-y-4>:not([hidden])~:not([hidden]){margin-top:1rem}
+main .line-clamp-3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+main .hover\:-translate-y-1:hover{transform:translateY(-3px)}
+main .transition{transition:all .2s ease}
+@media(max-width:640px){
+ nav{padding-left:16px!important;padding-right:16px!important}
+ main.mx-auto{padding-top:28px;padding-bottom:36px}
+ main .grid{grid-template-columns:minmax(0,1fr)}
+ .max-w-lg{max-width:100%}
 }

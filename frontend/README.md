@@ -1,16 +1,35 @@
-# React + Vite
+# TeamForge Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + Vite frontend for TeamForge.
 
-Currently, two official plugins are available:
+## Requirements
+- Node.js 18.18+ (Node.js 20 LTS recommended)
+- The TeamForge backend running locally on port 5000
+- MongoDB connection configured in the backend `.env`
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run locally
+```bash
+npm install
+npm run dev
+```
+Open the URL printed by Vite (normally http://localhost:5173).
 
-## React Compiler
+## Production build
+```bash
+npm run build
+npm run preview
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Backend connection
+The existing page components call the backend at `http://localhost:5000`. Start the backend in a separate terminal from the repository's backend directory:
+```bash
+npm install
+npm start
+```
+If your backend uses a different start script, check `backend/package.json`.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Included improvements
+- Redesigned responsive landing page.
+- Shared visual system for existing pages and forms.
+- Consistent dark navy / violet palette, typography, spacing, controls, and cards.
+- Existing React routes, API calls, and page workflows retained.
